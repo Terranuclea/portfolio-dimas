@@ -130,8 +130,11 @@ export default function FieldBand() {
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
-      w = Math.max(1, Math.round(rect.width * dpr));
-      h = Math.max(1, Math.round(rect.height * dpr));
+      const nw = Math.max(1, Math.round(rect.width * dpr));
+      const nh = Math.max(1, Math.round(rect.height * dpr));
+      if (nw === w && nh === h) return;
+      w = nw;
+      h = nh;
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
@@ -183,7 +186,8 @@ export default function FieldBand() {
     <section className="relative hair-top hair-bottom" aria-label="Synthetic contour field">
       <div
         ref={wrapRef}
-        className="relative h-[34vh] min-h-[220px] w-full overflow-hidden bg-[var(--paper)]"
+        className="relative w-full overflow-hidden bg-[var(--paper)]"
+        style={{ height: "34vh", minHeight: 220 }}
       >
         <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-[var(--edge)]">
