@@ -2,24 +2,35 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { certifications } from "@/content/profile";
+import lottie, { type AnimationItem } from "lottie-web";
 
 const GATE_KEY = "dsa-gate-v1";
+const ASSET_BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas";
 
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lottieRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const doneRef = useRef(false);
+  const zoomedRef = useRef(false);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const stage = stageRef.current;
+    const holder = lottieRef.current;
+    if (!root || !stage || !holder) return;
+
+    const release = () => {
+      document.body.style.overflow = "";
+    };
 
     const finish = () => {
       if (doneRef.current) return;
       doneRef.current = true;
       sessionStorage.setItem(GATE_KEY, "1");
-      document.body.style.overflow = "";
+      release();
+      root.style.display = "none";
       window.dispatchEvent(new Event("dsa:ready"));
     };
 
@@ -34,99 +45,76 @@ export default function Preloader() {
 
     document.body.style.overflow = "hidden";
 
+    let anim: AnimationItem | null = null;
+    let zoomTl: gsap.core.Timeline | null = null;
+
+    // Immersive exit: dive into the search bar, hand the hero its cue mid-dive.
+    const zoomOut = () => {
+      if (zoomedRef.current) return;
+      zoomedRef.current = true;
+      release();
+      window.dispatchEvent(new Event("dsa:ready"));
+
+      zoomTl = gsap.timeline({ onComplete: finish });
+      zoomTl
+        .to(".preload-meta, .preload-word", { opacity: 0, duration: 0.35, ease: "power2.out" }, 0)
+        .to(".preload-guides", { opacity: 0, duration: 0.5, ease: "power2.out" }, 0)
+        .to(stage, { scale: 9, duration: 1.05, ease: "power3.in" }, 0.06)
+        .to(root, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, 0.3);
+    };
+
     const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>(".fan-card");
-      const hLines = gsap.utils.toArray<HTMLElement>(".g-h");
-      const vLines = gsap.utils.toArray<HTMLElement>(".g-v");
-      const nodes = gsap.utils.toArray<HTMLElement>(".node");
-      const counter = { v: 0 };
-
-      const tl = gsap.timeline({ onComplete: finish });
-
-      tl.set(cards, { rotate: 0, y: 0, opacity: 0, scale: 0.94 })
-        .from(hLines, { scaleX: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 0)
-        .from(vLines, { scaleY: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 0.1)
-        .from(nodes, { opacity: 0, scale: 0, duration: 0.35, stagger: 0.04 }, 0.5)
-        .to(".preload-word", { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.15)
-        .to(cards, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.035, ease: "power2.out" }, 0.3)
-        .to(
-          cards,
-          {
-            rotate: (i: number) => -26 + i * 6.5,
-            y: (i: number) => -16 - Math.abs(i - 4) * 5,
-            duration: 1,
-            stagger: 0.035,
-            ease: "power3.inOut",
-          },
-          0.6
-        )
-        .to(
-          counter,
-          {
-            v: 100,
-            duration: 1.2,
-            ease: "none",
-            onUpdate: () => {
-              if (counterRef.current)
-                counterRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
-            },
-          },
-          0.55
-        )
-        .to(
-          cards,
-          {
-            rotate: 0,
-            y: 0,
-            scale: 0.86,
-            duration: 0.7,
-            stagger: { each: 0.025, from: "center" },
-            ease: "power4.inOut",
-          },
-          "+=0.1"
-        )
-        .to(".preload-word", { opacity: 0, duration: 0.35 }, "<")
-        .to(".preload-meta", { opacity: 0, duration: 0.35 }, "<")
-        .to(
-          root,
-          {
-            scale: 1.45,
-            opacity: 0,
-            duration: 0.85,
-            ease: "power4.inOut",
-            onComplete: () => {
-              root.style.display = "none";
-            },
-          },
-          "-=0.15"
-        );
+      gsap.from(".preload-meta .row", { y: 8, opacity: 0, duration: 0.6, stagger: 0.08, ease: "power2.out" });
+      gsap.from(".preload-guides .guide-line", { scaleX: 0, scaleY: 0, duration: 0.9, stagger: 0.05, ease: "power2.out" });
+      gsap.to(".preload-word", { opacity: 1, duration: 0.6, ease: "power2.out", delay: 0.9 });
+      gsap.from(stage, { scale: 0.94, opacity: 0, duration: 0.7, ease: "power2.out" });
     }, root);
 
-    const guard = window.setTimeout(() => {
-      if (!doneRef.current) {
-        root.style.display = "none";
-        finish();
-      }
-    }, 6500);
+    try {
+      anim = lottie.loadAnimation({
+        container: holder,
+        renderer: "svg",
+        loop: false,
+        autoplay: true,
+        path: `${ASSET_BASE}/lottie/search-loader.json`,
+      });
+      anim.setSpeed(1.55);
+      anim.addEventListener("enterFrame", () => {
+        if (!anim) return;
+        if (counterRef.current) {
+          const pct = Math.min(100, Math.round((anim.currentFrame / (anim.totalFrames - 1)) * 100));
+          counterRef.current.textContent = String(pct).padStart(3, "0");
+        }
+        // The composition fades itself out over the last ~48 frames; hold on the
+        // last fully-visible frame so the dive has something to dive into.
+        if (anim.currentFrame >= 188 && !zoomedRef.current) {
+          anim.goToAndStop(188, true);
+          window.setTimeout(zoomOut, 260);
+        }
+      });
+      anim.addEventListener("data_failed", () => window.setTimeout(zoomOut, 600));
+    } catch {
+      window.setTimeout(zoomOut, 900);
+    }
 
-    // If the tab is backgrounded, rAF stalls — don't leave a user-facing gate stuck.
+    const guard = window.setTimeout(() => {
+      if (!doneRef.current) zoomOut();
+    }, 7000);
+
     const onVisibility = () => {
-      if (document.hidden) {
-        root.style.display = "none";
-        finish();
-      }
+      if (document.hidden && !doneRef.current) zoomOut();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      ctx.revert();
       window.clearTimeout(guard);
       document.removeEventListener("visibilitychange", onVisibility);
+      zoomTl?.kill();
+      anim?.destroy();
+      ctx.revert();
       document.body.style.overflow = "";
     };
   }, []);
-
-  const cards = certifications.slice(0, 9);
 
   return (
     <div id="preloader" ref={rootRef} aria-hidden="true">
@@ -144,32 +132,25 @@ export default function Preloader() {
       <div className="preload-meta mono-sm">
         <div className="row">
           <span>Portfolio / 2026</span>
-          <span>Plate 01 — 09</span>
+          <span>Personnel file</span>
         </div>
         <div className="row">
           <span>
-            Loading <span ref={counterRef}>000</span>
+            Searching record <span ref={counterRef}>000</span>
           </span>
           <span>Central Java · ID</span>
         </div>
       </div>
 
-      <div className="plate-fan" aria-hidden="true">
-        {cards.map((c, i) => (
-          <div key={c.id} className={`fan-card${i === 4 ? " is-signal" : ""}`}>
-            <span className="fan-num">P.{String(i + 1).padStart(2, "0")}</span>
-            <span className="fan-bar" />
-            <span className="fan-iss">{c.issuer}</span>
+      <div className="preload-stage" ref={stageRef}>
+        <div className="preload-lottie" ref={lottieRef} aria-hidden="true" />
+        <div className="preload-word">
+          <div className="mono" style={{ letterSpacing: "0.3em" }}>
+            Dimas Syailendra Azis
           </div>
-        ))}
-      </div>
-
-      <div className="preload-word" style={{ opacity: 0 }}>
-        <div className="mono" style={{ letterSpacing: "0.3em" }}>
-          Dimas Syailendra Azis
-        </div>
-        <div className="mono-sm faint" style={{ marginTop: 8 }}>
-          Geophysical Engineering
+          <div className="mono-sm faint" style={{ marginTop: 8 }}>
+            Geophysical Engineering
+          </div>
         </div>
       </div>
     </div>
