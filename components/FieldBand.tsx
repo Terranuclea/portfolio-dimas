@@ -186,16 +186,16 @@ export default function FieldBand() {
     <section className="relative hair-top hair-bottom" aria-label="Synthetic contour field">
       <div
         ref={wrapRef}
-        className="relative w-full overflow-hidden bg-[var(--paper)]"
+        className="band-wrap"
         style={{ height: "34vh", minHeight: 220 }}
       >
-        <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-[var(--edge)]">
-          <div className="flex items-start justify-between gap-6">
+        <canvas ref={canvasRef} className="band-canvas" aria-hidden="true" />
+        <div className="band-overlay">
+          <div className="band-row">
             <span className="mono-sm faint">Fig. 01 — continuous contour record</span>
             <span className="mono-sm faint">Synthetic field — not survey data</span>
           </div>
-          <div className="flex items-end justify-between gap-6">
+          <div className="band-row band-row-bottom">
             <span className="mono-sm faint">Interpretation sandbox</span>
             <span className="mono-sm faint">Lat 7°00′ S · Lon 110°26′ E</span>
           </div>
