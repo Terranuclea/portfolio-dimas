@@ -16,8 +16,11 @@ export default function Hero() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
+    let tl: gsap.core.Timeline | null = null;
+    let safety = 0;
+
     const play = () => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl = gsap.timeline({ defaults: { ease: "power3.out" } });
       tl.from(".wordmark-row.r1 span", { yPercent: 118, duration: 1.1 })
         .from(".wordmark-row.r2 span", { yPercent: 118, duration: 1.1 }, "-=0.92")
         .from(
@@ -27,6 +30,19 @@ export default function Hero() {
         )
         .from(".hero-nav > *", { y: -14, opacity: 0, duration: 0.6, stagger: 0.06 }, "-=0.8")
         .from(".hero-meta .col", { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.6");
+
+      // A backgrounded tab throttles rAF, which would freeze these tweens mid-flight
+      // and leave the portrait and second line invisible. Force the end state.
+      const settle = () => tl?.progress(1);
+      safety = window.setTimeout(settle, 3200);
+      const onVis = () => {
+        if (document.hidden) settle();
+      };
+      document.addEventListener("visibilitychange", onVis);
+      tl.eventCallback("onComplete", () => {
+        window.clearTimeout(safety);
+        document.removeEventListener("visibilitychange", onVis);
+      });
     };
 
     const ctx = gsap.context(() => {}, root);
@@ -39,6 +55,8 @@ export default function Hero() {
 
     return () => {
       window.removeEventListener("dsa:ready", play);
+      window.clearTimeout(safety);
+      tl?.kill();
       ctx.revert();
     };
   }, []);
