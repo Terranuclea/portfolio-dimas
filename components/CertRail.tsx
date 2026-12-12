@@ -106,8 +106,7 @@ export default function CertRail() {
         }}
       >
         <h2 className="statement" style={{ maxWidth: "20ch" }}>
-          Nine credentials, hung where you can reach them
-          <span className="signal">.</span>
+          Nine credentials, hung where you can reach them.
         </h2>
         <p className="mono-sm faint" style={{ maxWidth: "26ch", lineHeight: 1.7 }}>
           Drag or swipe the rail to move along the wall. Tap or click a frame to lift it

@@ -19,7 +19,9 @@ export default function Ticker() {
         {row.map((t, i) => (
           <span key={`${t}-${i}`} className="ticker-item mono">
             {t}
-            <span className="dot" />
+            <span className="sep" aria-hidden="true">
+              /
+            </span>
           </span>
         ))}
       </div>

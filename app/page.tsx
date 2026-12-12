@@ -1,4 +1,5 @@
 import Preloader from "@/components/Preloader";
+import SectionDot from "@/components/SectionDot";
 import Hero from "@/components/Hero";
 import Ticker from "@/components/Ticker";
 import FieldBand from "@/components/FieldBand";
@@ -12,6 +13,7 @@ export default function Home() {
   return (
     <main>
       <Preloader />
+      <SectionDot />
       <Hero />
       <Ticker />
       <FieldBand />

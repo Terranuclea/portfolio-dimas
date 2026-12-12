@@ -12,8 +12,7 @@ export default function Education() {
       </div>
 
       <h2 className="statement" style={{ marginTop: 34, maxWidth: "22ch" }}>
-        Trained to read what you cannot see
-        <span className="signal">.</span>
+        Trained to read what you cannot see.
       </h2>
 
       <div style={{ marginTop: "clamp(30px, 5vw, 64px)" }}>

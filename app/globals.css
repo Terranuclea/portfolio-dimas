@@ -107,6 +107,12 @@ body {
   background: var(--signal); display: inline-block; flex: 0 0 auto;
 }
 
+.ticker-item .sep {
+  margin-left: 0.9em;
+  color: var(--ink-faint);
+  opacity: 0.5;
+}
+
 .guides {
   position: absolute;
   inset: 0;
@@ -131,14 +137,46 @@ body {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--paper);
   display: grid;
   place-items: center;
   overflow: hidden;
-  will-change: transform, opacity;
+  pointer-events: none;
+  --hole: 0px;
+}
+
+/* The sheet the intro sits on. Its mask is the aperture the page opens through. */
+.intro-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-2);
+  -webkit-mask-image: radial-gradient(
+    circle var(--hole) at 50% 50%,
+    transparent calc(var(--hole) - 1.5px),
+    #000 var(--hole)
+  );
+  mask-image: radial-gradient(
+    circle var(--hole) at 50% 50%,
+    transparent calc(var(--hole) - 1.5px),
+    #000 var(--hole)
+  );
 }
 
 .preload-guides { position: absolute; inset: 0; pointer-events: none; }
+
+/* A drawn edge on the aperture, so the reveal reads as a lens opening rather than a cut mask. */
+.intro-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--hole, 0px) at 50% 50%,
+    transparent calc(var(--hole, 0px) - 1.5px),
+    rgba(20, 17, 15, 0.28) calc(var(--hole, 0px) - 1.5px),
+    rgba(20, 17, 15, 0.28) var(--hole, 0px),
+    transparent var(--hole, 0px)
+  );
+  opacity: 0;
+}
 
 .guide-line { position: absolute; display: block; }
 .g-h {
@@ -160,15 +198,15 @@ body {
   align-items: center;
   justify-content: center;
   transform-origin: 50% 50%;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .preload-lottie {
-  width: min(74vw, 640px);
-  aspect-ratio: 680 / 120;
+  width: min(88vw, 1040px);
+  aspect-ratio: 1201 / 120;
 }
 @media (max-width: 640px) {
-  .preload-lottie { width: 92vw; }
+  .preload-lottie { width: 96vw; }
 }
 .preload-lottie svg { display: block; width: 100% !important; height: 100% !important; }
 
@@ -182,12 +220,139 @@ body {
 }
 .preload-meta .row { display: flex; justify-content: space-between; align-items: flex-start; }
 
-.preload-word {
-  margin-top: clamp(26px, 5vh, 54px);
-  text-align: center;
-  pointer-events: none;
+/* ---------- section dot ---------- */
+
+.secdots {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translateY(-50%);
+}
+
+.secdots a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.secdots .tick {
+  display: block;
+  width: 13px;
+  height: 1px;
+  background: var(--ink-faint);
+  opacity: 0.45;
+  transition: opacity 0.3s ease, width 0.3s ease;
+}
+.secdots a:hover .tick { opacity: 0.9; width: 20px; }
+
+/* Out of the flow, so the rail is only as wide as its ticks and never sits on the page. */
+.secdots .lbl {
+  position: absolute;
+  right: 22px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 3px 7px;
+  border: 1px solid var(--hair);
   white-space: nowrap;
   opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.secdots a:hover .lbl { opacity: 1; transform: none; }
+.secdots a[data-active="true"] .tick { opacity: 0; }
+
+.secdot {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 900px) {
+  .secdots { right: 8px; }
+  .secdots .lbl { display: none; }
+}
+
+/* ---------- ascii panel ---------- */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.66fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.ascii-figure { margin: 0; }
+
+.ascii-field {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: var(--paper-2);
+}
+.ascii-field canvas { display: block; width: 100%; height: 100%; }
+
+.ascii-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(184, 53, 63, 0.1) 46%,
+    rgba(184, 53, 63, 0.18) 50%,
+    rgba(184, 53, 63, 0.1) 54%,
+    transparent 100%
+  );
+  background-size: 100% 34%;
+  background-repeat: no-repeat;
+  background-position: 0 -40%;
+  animation: ascii-scan 6.5s linear infinite;
+}
+
+@keyframes ascii-scan {
+  from { background-position: 0 -40%; }
+  to { background-position: 0 140%; }
+}
+
+.ascii-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 54px 8px rgba(20, 17, 15, 0.1);
+}
+
+.ascii-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: 1fr; }
+  .ascii-field { aspect-ratio: 5 / 4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-scan { animation: none; opacity: 0.35; }
+  .secdot { transition: none; }
 }
 
 /* ---------- hero ---------- */

@@ -12,8 +12,7 @@ export default function Skills() {
       </div>
 
       <h2 className="statement" style={{ marginTop: 34, maxWidth: "20ch" }}>
-        A working spec sheet, not a keyword list
-        <span className="signal">.</span>
+        A working spec sheet, not a keyword list.
       </h2>
 
       <div className="skill-grid" style={{ marginTop: "clamp(32px, 5vw, 64px)" }}>

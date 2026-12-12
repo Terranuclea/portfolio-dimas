@@ -14,8 +14,7 @@ export default function About() {
       <div className="about-grid">
         <div>
           <h2 className="statement">
-            Geophysics, computation, and the ground between them
-            <span className="signal">.</span>
+            Geophysics, computation, and the ground between them.
           </h2>
           <div className="about-body lede" style={{ marginTop: 30, maxWidth: "46ch" }}>
             <p>

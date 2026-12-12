@@ -112,7 +112,6 @@ export default function Hero() {
       <div className="hero-meta">
         <div className="col">
           <span className="mono">
-            <span className="dot" style={{ marginRight: 8 }} />
             Geophysical engineering — UPN Veteran Yogyakarta
           </span>
           <span className="mono-sm faint">Central Java, Indonesia · Est. 2026</span>
