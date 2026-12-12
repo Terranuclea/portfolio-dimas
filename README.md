@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dimas Syailendra Azis — Portfolio
 
-## Getting Started
+Personal site for **Dimas Syailendra Azis** (Allen) — geophysical engineering student at
+UPN Veteran Yogyakarta, working across geoscience R&D, geospatial technology, AI and
+embedded systems, with an energy-exploration and geothermal focus.
 
-First, run the development server:
+**Live:** https://terranuclea.github.io/portfolio-dimas/
+
+---
+
+## Design
+
+Editorial / technical-drawing language:
+
+- Warm bone paper (`#f2eee8`), ink (`#14110f`), one signal red (`#ff4a2e`), blueprint
+  hairline red (`#b8353f`).
+- Archivo (display) + JetBrains Mono (technical annotation).
+- Dashed construction guides, plate numbers, figure captions, dimension-style rules.
+- Giant display wordmark with a bordered portrait plate overlapping its top edge.
+
+Motion:
+
+- **Preloader** — dashed guides draw in, a fan of nine certificate plates spreads and
+  collapses, counter runs to 100, then the whole plate zooms through into the hero.
+  Skipped on repeat visits (`sessionStorage`) and under `prefers-reduced-motion`.
+- **Hero** — masked line reveals, portrait and meta fade up.
+- **Credentials** — frames hang from a rail on wires; hover tilts the frame and switches
+  on a picture light; drag or swipe the rail; tap a frame for the full credential record.
+- **Field band** — a WebGL fragment shader draws an animated topographic contour field
+  (synthetic, labelled as such). Falls back to a CSS hatch pattern without WebGL, renders
+  a single static frame under reduced motion, and pauses when offscreen.
+
+## Content integrity
+
+All copy and data come from `content/profile.ts`, which is derived from a verified scrape
+of the public LinkedIn profile (`linkedin_profile.json`, 2026-12-12). Nothing is invented:
+
+- 9 certifications with real issuers, issue dates, credential IDs and skills.
+- Education: UPN Veteran Yogyakarta (B.Eng., Geological/Geophysical Engineering) and
+  SMAN 15 Surabaya.
+- No experience, projects, publications or honours are claimed — the profile has none.
+
+## Stack
+
+- Next.js 16 (App Router, static export) + React 19 + TypeScript
+- Tailwind CSS v4 (used for layout utilities only; the design system is hand-written CSS)
+- GSAP for the preloader and hero timeline
+- Raw WebGL for the contour field (no Three.js)
+- Hosted free on GitHub Pages, deployed by GitHub Actions on push to `main`
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000/portfolio-dimas/
+npm run build    # static export to ./out
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Note: `basePath` is `/portfolio-dimas` because the site is served from a project page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/            layout, page, design system (globals.css)
+components/     Preloader, Hero, Ticker, FieldBand, About, Education,
+                CertRail, Skills, Contact
+content/        profile.ts — verified data only
+public/img/     portrait
+.github/        GitHub Pages workflow
+```
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the static export and
+publishes it to GitHub Pages.

@@ -1,27 +1,25 @@
-'use client'
-
-import dynamic from 'next/dynamic'
-
-const PreloaderSection = dynamic(() => import('@/components/PreloaderSection'), { ssr: false })
-const HeroSection = dynamic(() => import('@/components/HeroSection'), { ssr: false })
-const AboutSection = dynamic(() => import('@/components/AboutSection'))
-const ExperienceSection = dynamic(() => import('@/components/ExperienceSection'))
-const CertificationsSection = dynamic(() => import('@/components/CertificationsSection'))
-const SkillsSection = dynamic(() => import('@/components/SkillsSection'))
-const ProjectsSection = dynamic(() => import('@/components/ProjectsSection'))
-const ContactSection = dynamic(() => import('@/components/ContactSection'))
+import Preloader from "@/components/Preloader";
+import Hero from "@/components/Hero";
+import Ticker from "@/components/Ticker";
+import FieldBand from "@/components/FieldBand";
+import About from "@/components/About";
+import Education from "@/components/Education";
+import CertRail from "@/components/CertRail";
+import Skills from "@/components/Skills";
+import Contact from "@/components/Contact";
 
 export default function Home() {
   return (
-    <main className="relative">
-      <PreloaderSection />
-      <HeroSection />
-      <AboutSection />
-      <ExperienceSection />
-      <CertificationsSection />
-      <SkillsSection />
-      <ProjectsSection />
-      <ContactSection />
+    <main>
+      <Preloader />
+      <Hero />
+      <Ticker />
+      <FieldBand />
+      <About />
+      <Education />
+      <CertRail />
+      <Skills />
+      <Contact />
     </main>
-  )
+  );
 }
