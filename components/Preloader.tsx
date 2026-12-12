@@ -100,7 +100,7 @@ export default function Preloader() {
         autoplay: true,
         path: `${ASSET_BASE}/lottie/search-loader.json`,
       });
-      anim.setSpeed(2);
+      anim.setSpeed(2.2);
       anim.addEventListener("enterFrame", () => {
         if (!anim) return;
         if (counterRef.current) {
@@ -110,7 +110,7 @@ export default function Preloader() {
         if (!held && anim.currentFrame >= LAST_VISIBLE_FRAME) {
           held = true;
           anim.goToAndStop(LAST_VISIBLE_FRAME, true);
-          window.setTimeout(reveal, 170);
+          window.setTimeout(reveal, 130);
         }
       });
       anim.addEventListener("data_failed", () => window.setTimeout(reveal, 500));
