@@ -1,38 +1,67 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { profile } from "@/content/profile";
+import TechText from "./TechText";
 
 const GATE_KEY = "dsa-gate-v1";
 
+/** Shared drafting behaviour for every instance of the wordmark. */
+const TECH = {
+  fontWeight: 900,
+  letterSpacing: -0.05,
+  align: "center" as const,
+  accentColor: "#b8353f",
+  reveal: "letter" as const,
+  reach: 190,
+  softness: 0.72,
+  dashLength: 3,
+  dashGap: 2.5,
+  strokeWidth: 1.4,
+  specks: 12,
+  selection: true,
+  labels: true,
+  draggable: true,
+  bounce: 0.42,
+  clickKick: true,
+  guides: true,
+  sweep: true,
+  speed: 0.9,
+};
+
 export default function Hero() {
   const rootRef = useRef<HTMLElement>(null);
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || sessionStorage.getItem(GATE_KEY) === "1") {
+      setArmed(true);
+    }
+
     if (reduced) return;
 
     let tl: gsap.core.Timeline | null = null;
     let safety = 0;
 
     const play = () => {
+      setArmed(true);
       tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".wordmark-row.r1 span", { yPercent: 118, duration: 1.1 })
-        .from(".wordmark-row.r2 span", { yPercent: 118, duration: 1.1 }, "-=0.92")
-        .from(
-          ".hero-figure",
-          { yPercent: 8, opacity: 0, scale: 0.97, duration: 1.2, ease: "power2.out" },
-          "-=0.95"
-        )
-        .from(".hero-nav > *", { y: -14, opacity: 0, duration: 0.6, stagger: 0.06 }, "-=0.8")
-        .from(".hero-meta .col", { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.6");
+      tl.from(
+        ".hero-figure",
+        { yPercent: 8, opacity: 0, scale: 0.97, duration: 1.2, ease: "power2.out" },
+        0
+      )
+        .from(".hero-nav > *", { y: -14, opacity: 0, duration: 0.6, stagger: 0.06 }, 0.1)
+        .from(".hero-caption > *", { y: 10, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.35)
+        .from(".hero-meta .col", { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.4);
 
       // A backgrounded tab throttles rAF, which would freeze these tweens mid-flight
-      // and leave the portrait and second line invisible. Force the end state.
+      // and leave the portrait and caption invisible. Force the end state.
       const settle = () => tl?.progress(1);
       safety = window.setTimeout(settle, 3200);
       const onVis = () => {
@@ -86,41 +115,76 @@ export default function Hero() {
           <span>Geophysical engineering / geoscience R&amp;D</span>
         </div>
 
-        <div className="hero-figure">
-          <div className="plate">
-            <div className="arch">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={profile.portrait} alt="Portrait of Dimas Syailendra Azis" />
-            </div>
-            <div className="fig-tag mono-sm">
-              <span>Fig. 00</span>
-              <span>{profile.alias}</span>
-            </div>
+        <h1 className="sr-only">Dimas Syailendra Azis — Geophysical Engineer</h1>
+
+        <div className="hero-name">
+          <div className="hero-tech hero-tech--wide">
+            {armed && (
+              <TechText
+                {...TECH}
+                text="DIMAS SYAILENDRA"
+                fontSize={260}
+                intro="metrics"
+                introDuration={1.7}
+              />
+            )}
+          </div>
+
+          <div className="hero-tech hero-tech--stack">
+            {armed && (
+              <>
+                <TechText
+                  {...TECH}
+                  labels={false}
+                  text="DIMAS"
+                  fontSize={200}
+                  intro="metrics"
+                  introDuration={1.5}
+                />
+                <TechText
+                  {...TECH}
+                  labels={false}
+                  text="SYAILENDRA"
+                  fontSize={200}
+                  intro="metrics"
+                  introDuration={1.6}
+                />
+              </>
+            )}
+          </div>
+
+          <div className="hero-caption mono-sm">
+            <span>Fig. 01 — Dimas Syailendra Azis</span>
+            <span className="faint">Geophysical engineer</span>
           </div>
         </div>
 
-        <div className="wordmark">
-          <div className="wordmark-row r1 display">
-            <span>Dimas</span>
+        <div className="hero-base">
+          <div className="hero-figure">
+            <div className="plate">
+              <div className="arch">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={profile.portrait} alt="Portrait of Dimas Syailendra Azis" />
+              </div>
+              <div className="fig-tag mono-sm">
+                <span>Fig. 00</span>
+                <span>{profile.alias}</span>
+              </div>
+            </div>
           </div>
-          <div className="wordmark-row r2 display">
-            <span>Syailendra Azis</span>
-          </div>
-        </div>
-      </div>
 
-      <div className="hero-meta">
-        <div className="col">
-          <span className="mono">
-            Geophysical engineering — UPN Veteran Yogyakarta
-          </span>
-          <span className="mono-sm faint">Central Java, Indonesia · Est. 2026</span>
-        </div>
-        <div className="col" style={{ alignItems: "flex-end", textAlign: "right" }}>
-          <span className="mono-sm faint">Scroll</span>
-          <span className="scroll-cue">
-            <span className="line" />
-          </span>
+          <div className="hero-meta">
+            <div className="col">
+              <span className="mono">Geophysical engineering — UPN Veteran Yogyakarta</span>
+              <span className="mono-sm faint">Central Java, Indonesia · Est. 2026</span>
+            </div>
+            <div className="col" style={{ alignItems: "flex-end", textAlign: "right" }}>
+              <span className="mono-sm faint">Scroll</span>
+              <span className="scroll-cue">
+                <span className="line" />
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

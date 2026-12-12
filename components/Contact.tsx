@@ -1,6 +1,8 @@
 import { profile } from "@/content/profile";
 import AsciiPanel from "@/components/AsciiPanel";
 
+const ASSET_BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas";
+
 export default function Contact() {
   return (
     <section id="contact" className="section hair-top">
@@ -65,9 +67,9 @@ export default function Contact() {
         </div>
 
         <AsciiPanel
-          src={profile.portrait}
-          caption="Fig. 03 — hex dump of the record"
-          meta="Live render · one digit per cell"
+          src={`${ASSET_BASE}/img/hand.jpg`}
+          caption="Fig. 03 — the hand that reaches back"
+          meta="Luminance map · one digit per cell"
         />
       </div>
 
