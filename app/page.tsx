@@ -1,5 +1,6 @@
 import Preloader from "@/components/Preloader";
 import SectionDot from "@/components/SectionDot";
+import ScrollMotion from "@/components/ScrollMotion";
 import Hero from "@/components/Hero";
 import Ticker from "@/components/Ticker";
 import FieldBand from "@/components/FieldBand";
@@ -9,12 +10,14 @@ import CertRail from "@/components/CertRail";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import DraftingCursor from "@/components/DraftingCursor";
+import UserCursor from "@/components/UserCursor";
 
 export default function Home() {
   return (
     <main>
       <Preloader />
       <SectionDot />
+      <ScrollMotion />
       <Hero />
       <Ticker />
       <FieldBand />
@@ -23,7 +26,8 @@ export default function Home() {
       <CertRail />
       <Skills />
       <Contact />
-      <DraftingCursor />
+      <DraftingCursor standDownSelector="#credentials" />
+      <UserCursor name="user" zone="#credentials" />
     </main>
   );
 }

@@ -41,6 +41,8 @@ type Props = {
   introDuration?: number;
   hideCursor?: boolean;
   disabled?: boolean;
+  /** Hand over to another cursor inside this selector (e.g. the credential wall). */
+  standDownSelector?: string;
   formatCoordinates?: (x: number, y: number) => string;
 };
 
@@ -76,6 +78,7 @@ export default function DraftingCursor({
   introDuration = 0.7,
   hideCursor = true,
   disabled = false,
+  standDownSelector = "",
   formatCoordinates,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -112,8 +115,17 @@ export default function DraftingCursor({
     const tip = { x: 0, y: 0 };
     let shift = false;
     let cursorLabel = "";
+    let stoodDown = false;
     const measures: Measure[] = [];
     const pinList: Pin[] = [];
+
+    // Another cursor owns the pointer inside standDownSelector; this one keeps
+    // quiet there so the two never draw over each other.
+    const inStandDown = (x: number, y: number) => {
+      if (!standDownSelector) return false;
+      const el = document.elementFromPoint(x, y) as HTMLElement | null;
+      return Boolean(el?.closest(standDownSelector));
+    };
 
     const mono = () => fontFamily || getComputedStyle(document.documentElement).getPropertyValue("--mono").trim() || "ui-monospace, monospace";
 
@@ -362,6 +374,16 @@ export default function DraftingCursor({
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
 
+      // The other cursor owns this zone: wipe the layer and park the loop until
+      // the next pointer move.
+      if (stoodDown) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        spread = 0;
+        raf = 0;
+        return;
+      }
+
       const target = pointer.inside && !overNative ? 1 : 0;
       spread += (target - spread) * (1 - Math.exp(-dt / Math.max(0.001, introDuration / 3)));
 
@@ -447,6 +469,7 @@ export default function DraftingCursor({
       shift = e.shiftKey;
       overNative = Boolean(interactiveAt(e.clientX, e.clientY));
       cursorLabel = overNative ? "" : labelAt(e.clientX, e.clientY);
+      stoodDown = inStandDown(e.clientX, e.clientY);
       if (pressed) {
         tip.x = e.clientX;
         tip.y = e.clientY;
@@ -467,6 +490,7 @@ export default function DraftingCursor({
       tip.x = e.clientX;
       tip.y = e.clientY;
       shift = e.shiftKey;
+      stoodDown = inStandDown(e.clientX, e.clientY);
       wake();
     };
 
@@ -479,7 +503,7 @@ export default function DraftingCursor({
           measures.push({ x1: origin.x, y1: origin.y, x2: end.x, y2: end.y, born: performance.now() });
           if (measures.length > 3) measures.shift();
         }
-      } else if (pins && !interactiveAt(e.clientX, e.clientY)) {
+      } else if (pins && !interactiveAt(e.clientX, e.clientY) && !inStandDown(e.clientX, e.clientY)) {
         pinList.push({ x: e.clientX, y: e.clientY, born: performance.now() });
         while (pinList.length > maxPins) pinList.shift();
       }
@@ -520,6 +544,22 @@ export default function DraftingCursor({
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKeyUp);
 
+    // The page can scroll under a still pointer, so re-test the zone on scroll.
+    let zoneQueued = false;
+    const onScroll = () => {
+      if (!pointer.inside || zoneQueued) return;
+      zoneQueued = true;
+      requestAnimationFrame(() => {
+        zoneQueued = false;
+        const next = inStandDown(pointer.x, pointer.y);
+        if (next !== stoodDown) {
+          stoodDown = next;
+          wake();
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     if (hideCursor) document.documentElement.classList.add("drafting-cursor");
 
     resize();
@@ -535,6 +575,7 @@ export default function DraftingCursor({
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("scroll", onScroll);
       document.documentElement.classList.remove("drafting-cursor");
     };
   }, [
@@ -565,6 +606,7 @@ export default function DraftingCursor({
     introDuration,
     hideCursor,
     disabled,
+    standDownSelector,
     formatCoordinates,
   ]);
 
