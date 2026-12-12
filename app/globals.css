@@ -19,6 +19,13 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* The drafting crosshair stands in for the native pointer on fine-pointer
+   devices; fields and anything marked data-cursor="native" keep the real one. */
+html.drafting-cursor,
+html.drafting-cursor *:not(input):not(textarea):not(select):not([contenteditable="true"]):not([data-cursor="native"]) {
+  cursor: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;
@@ -158,7 +165,9 @@ body {
 .intro-curtain {
   position: absolute;
   inset: 0;
-  background: var(--paper-2);
+  /* Same tone as the page: the export carries a paper-coloured disc behind the
+     bar, and against a darker sheet it read as a stray ring. */
+  background: var(--paper);
   -webkit-mask-image: radial-gradient(
     circle var(--hole) at 50% 50%,
     transparent calc(var(--hole) - 1.5px),

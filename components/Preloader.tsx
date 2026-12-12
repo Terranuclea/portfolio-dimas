@@ -11,6 +11,9 @@ const ASSET_BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "/portfolio-dimas";
 // still shows the bar, so the reveal has something to open out of.
 const LAST_VISIBLE_FRAME = 188;
 
+// Ink bounds of the bar in the export's coordinate space.
+const FRAME = "20 20 640 80";
+
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
@@ -92,6 +95,24 @@ export default function Preloader() {
       gsap.from(stage, { scale: 0.92, opacity: 0, duration: 0.55, ease: "power2.out" });
     }, root);
 
+    // The drawing sits at 20,20..660,100 inside the export's 640x80 frame, so
+    // the right and bottom of the bar were being sliced off. Re-point the
+    // viewBox at the artwork instead of resizing the artwork to the frame.
+    const fitFrame = () => {
+      const svg = holder.querySelector("svg");
+      if (!svg) return;
+      if (svg.getAttribute("viewBox") !== FRAME) svg.setAttribute("viewBox", FRAME);
+      // The export also carries a clip rect the size of its own frame, which is
+      // what actually sliced the right cap and the bottom edge of the bar.
+      const clip = svg.querySelector("#__lottie_element_2 rect");
+      if (clip && clip.getAttribute("width") !== "1400") {
+        clip.setAttribute("x", "-40");
+        clip.setAttribute("y", "-40");
+        clip.setAttribute("width", "1400");
+        clip.setAttribute("height", "200");
+      }
+    };
+
     try {
       anim = lottie.loadAnimation({
         container: holder,
@@ -101,8 +122,11 @@ export default function Preloader() {
         path: `${ASSET_BASE}/lottie/search-loader.json`,
       });
       anim.setSpeed(2.2);
+      anim.addEventListener("DOMLoaded", fitFrame);
+      window.addEventListener("resize", fitFrame);
       anim.addEventListener("enterFrame", () => {
         if (!anim) return;
+        fitFrame();
         if (counterRef.current) {
           const pct = Math.min(100, Math.round((anim.currentFrame / (anim.totalFrames - 1)) * 100));
           counterRef.current.textContent = String(pct).padStart(3, "0");
@@ -129,6 +153,7 @@ export default function Preloader() {
 
     return () => {
       window.clearTimeout(guard);
+      window.removeEventListener("resize", fitFrame);
       document.removeEventListener("visibilitychange", onVisibility);
       exitTl?.kill();
       anim?.destroy();

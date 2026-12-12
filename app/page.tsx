@@ -8,6 +8,7 @@ import Education from "@/components/Education";
 import CertRail from "@/components/CertRail";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
+import DraftingCursor from "@/components/DraftingCursor";
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
       <CertRail />
       <Skills />
       <Contact />
+      <DraftingCursor />
     </main>
   );
 }
