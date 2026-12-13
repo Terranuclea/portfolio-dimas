@@ -27,6 +27,9 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
   const manual = useRef(0);
   const shown = useRef(0);
   const [reduced, setReduced] = useState(false);
+  // The rail hands the detail view to the visitor only while the wall is on screen: a fixed,
+  // full-screen dialog left open would float over the rest of the page and eat its clicks.
+  const [inView, setInView] = useState(false);
 
   // Arrival: one observer on the section, then the stage stays where it landed. The timer is the
   // floor - a wall that never reveals is worse than one that does not slide.
@@ -48,6 +51,14 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
       io.disconnect();
       window.clearTimeout(floor);
     };
+  }, []);
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => setInView(entries.some((e) => e.isIntersecting)), { rootMargin: "10% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -119,6 +130,7 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
             }}
             labels={{ front: "Certificate", back: "Details", close: "Close", open: "Lift to view" }}
             forceCarousel={!reduced}
+            openable={inView}
             scale={2.4}
             nudge={nudge}
             // Nine frames the size of a poster: 1x raster and no per-frame blurred contact shadow.
