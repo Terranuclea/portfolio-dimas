@@ -73,3 +73,21 @@ public/img/     portrait
 
 Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the static export and
 publishes it to GitHub Pages.
+
+
+## Credentials wall
+
+The credentials section is a picture-rail gallery (`components/ui/picture-rail-gallery.tsx`)
+pinned in a sticky stage: `components/CertWall.tsx` maps scroll progress inside the section to
+the frame on the rail, so the wall travels sideways and then the page continues.
+
+Frames show `public/img/certs/<id>.jpg` when that file exists and a generated plate when it does
+not. To put the real certificate photos in:
+
+```bash
+python3 scripts/ingest-certs.py ~/Downloads/certs   # crops 4:5 -> public/img/certs/<id>.jpg
+npm run build
+```
+
+Tailwind is installed for that wall only, and its preflight is deliberately not imported:
+the rest of the site is hand-written CSS.

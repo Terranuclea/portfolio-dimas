@@ -6,7 +6,8 @@ import Ticker from "@/components/Ticker";
 import FieldBand from "@/components/FieldBand";
 import About from "@/components/About";
 import Education from "@/components/Education";
-import CertRail from "@/components/CertRail";
+import CertWall from "@/components/CertWall";
+import { certWallItems } from "@/content/certWall";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import DraftingCursor from "@/components/DraftingCursor";
@@ -23,7 +24,7 @@ export default function Home() {
       <FieldBand />
       <About />
       <Education />
-      <CertRail />
+      <CertWall items={certWallItems()} />
       <Skills />
       <Contact />
       <DraftingCursor standDownSelector="#credentials" />

@@ -1,4 +1,29 @@
-@import "tailwindcss";
+/* Tailwind is here for one reason: the credentials wall (components/ui/picture-rail-gallery.tsx)
+   and its utilities. Preflight is deliberately NOT imported - this site's layout is hand-written
+   CSS and a global reset would repaint it. Only theme + utilities are pulled in. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-background: #f2eee8;
+  --color-foreground: #14110f;
+  --color-primary: #b8353f;
+  --color-primary-foreground: #f2eee8;
+  --color-muted: #e9e3d8;
+  --color-muted-foreground: #6d665c;
+  --color-card: #e9e3d8;
+  --color-card-foreground: #14110f;
+  --color-border: #cfc7b9;
+  --color-ring: #b8353f;
+  --color-chart-2: #ff4a2e;
+  /* v1's own :root already defines --display and --mono (next/font variables). */
+  --font-sans: var(--display);
+  --font-mono: var(--mono);
+}
+
+/* Class-based, and never set: an OS in dark mode must not repaint a fixed palette. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 :root {
   --paper: #f2eee8;
@@ -13,7 +38,7 @@
   --hair: rgba(20, 17, 15, 0.16);
   --hair-soft: rgba(20, 17, 15, 0.08);
   --edge: clamp(18px, 4.2vw, 64px);
-  --mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --mono: var(--font-jetmono), "IBM Plex Mono", ui-monospace, monospace;
   --display: var(--font-display), "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -945,3 +970,36 @@ html.user-cursor #credentials * { cursor: none !important; }
   .skill-col { border-right: 0; border-bottom: 1px solid var(--hair); padding-right: 0; }
   .contact-big { font-size: 17vw; }
 }
+
+
+/* ---------- credentials wall ---------- */
+/* The rail from components/ui/picture-rail-gallery.tsx, pinned: the section is a tall track,
+   the stage sticks, and page scroll walks the wall sideways frame by frame before the next
+   section arrives. See components/CertWall.tsx for the progress -> frame mapping. */
+.certwall-track { height: 320vh; position: relative; }
+.certwall-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--edge);
+  overflow: hidden;
+}
+.certwall-stage > * { width: 100%; min-width: 0; }
+.certwall-stage .rlg { background: transparent; }
+.certwall-note { padding: 0 var(--edge) 6px; }
+
+@media (max-width: 720px) {
+  .certwall-track { height: 240vh; }
+  .certwall-stage { padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .certwall-track { height: auto; }
+  .certwall-stage { position: static; height: auto; padding-top: 8px; }
+}
+
+/* The wall is its own scroll mechanism: a reveal transform on the track would fight it. */
+.certwall-track.rv, .certwall-track.rv-in { transform: none !important; opacity: 1 !important; animation: none !important; }
