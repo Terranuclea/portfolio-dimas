@@ -125,6 +125,10 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
             // The lift is a moment of tilt, not a reason to repaint the whole wall twice over.
             supersample={1}
             shadow={false}
+            // A full lift pulls the print off its wires and the lamp sweeps the wall as the active
+            // frame changes. A third of it reads as the rail, not as a flash.
+            lift={0.34}
+            lamp={0.4}
           />
         </div>
       </div>
