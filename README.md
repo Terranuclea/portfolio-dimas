@@ -81,13 +81,20 @@ The credentials section is a picture-rail gallery (`components/ui/picture-rail-g
 pinned in a sticky stage: `components/CertWall.tsx` maps scroll progress inside the section to
 the frame on the rail, so the wall travels sideways and then the page continues.
 
-Frames show `public/img/certs/<id>.jpg` when that file exists and a generated plate when it does
-not. To put the real certificate photos in:
+Frames show the real certificate photograph, sized to the artwork: `manifest.json` records the
+pixel size of each photo and `content/certWall.ts` turns that into the frame's aspect ratio, so
+nothing is cropped or letterboxed. A certificate with no photo yet falls back to a generated
+plate. To replace or add photos (named by certificate id, by wall order `01.jpg`…, or by title):
 
 ```bash
-python3 scripts/ingest-certs.py ~/Downloads/certs   # crops 4:5 -> public/img/certs/<id>.jpg
+python3 scripts/ingest-certs.py ~/Downloads/certs   # trim, keep aspect, cap 1200px, WebP q80
 npm run build
 ```
+
+The wall arrives instead of appearing: the stage slides in from the right when the section
+reaches the viewport and the rail's brush sweeps left behind it (`nudge` in
+`components/ui/picture-rail-gallery.tsx`). It runs with `supersample={1}` and `shadow={false}`:
+nine poster-sized frames at once do not need a 2x raster or nine blurred contact shadows.
 
 Tailwind is installed for that wall only, and its preflight is deliberately not imported:
 the rest of the site is hand-written CSS.

@@ -13,13 +13,42 @@ import { PictureRailGallery, type PictureRailItem } from "@/components/ui/pictur
  *
  * The gallery stays interactive - a click or a swipe takes the frame for a moment, and the
  * scroll drives again 2.6s later.
+ *
+ * The wall arrives instead of appearing: the stage slides in from the right and the rail's brush
+ * sweeps left behind it (see `nudge` in picture-rail-gallery.tsx), the first time the section
+ * comes into view.
  */
 export default function CertWall({ items }: { items: PictureRailItem[] }) {
   const track = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const [arrived, setArrived] = useState(false);
+  const [nudge, setNudge] = useState(0);
   const [index, setIndex] = useState(0);
   const manual = useRef(0);
   const shown = useRef(0);
   const [reduced, setReduced] = useState(false);
+
+  // Arrival: one observer on the section, then the stage stays where it landed. The timer is the
+  // floor - a wall that never reveals is worse than one that does not slide.
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        io.disconnect();
+        setArrived(true);
+        setNudge((n) => n + 1);
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    const floor = window.setTimeout(() => setArrived(true), 2500);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(floor);
+    };
+  }, []);
 
   useEffect(() => {
     const el = track.current;
@@ -67,7 +96,7 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
   }, [items.length]);
 
   return (
-    <section id="credentials" className="section hair-top">
+    <section id="credentials" className="section hair-top" ref={section}>
       <div className="eyebrow-row">
         <span className="mono num">04</span>
         <span className="mono">Credentials</span>
@@ -75,7 +104,7 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
       </div>
 
       <div className="certwall-track" ref={track}>
-        <div className="certwall-stage">
+        <div className="certwall-stage" data-in={arrived ? "1" : "0"}>
           <PictureRailGallery
             className="rlg"
             items={items}
@@ -91,13 +120,17 @@ export default function CertWall({ items }: { items: PictureRailItem[] }) {
             labels={{ front: "Certificate", back: "Details", close: "Close", open: "Lift to view" }}
             forceCarousel={!reduced}
             scale={2.4}
+            nudge={nudge}
+            // Nine frames the size of a poster: 1x raster and no per-frame blurred contact shadow.
+            // The lift is a moment of tilt, not a reason to repaint the whole wall twice over.
+            supersample={1}
+            shadow={false}
           />
         </div>
       </div>
 
       <p className="mono-sm faint certwall-note">
-        Plates drawn from the credential record where a photo of the certificate is not in the
-        frame yet. Click a frame to read the label on the back.
+        One print per certificate, photographed. Click a frame to read the record on the back.
       </p>
     </section>
   );
